@@ -1,4 +1,5 @@
 'use strict';
+const mongoose = require('mongoose');
 const XLSX = require('xlsx');
 const Lead = require('@models/Lead');
 const { LEAD_STATUSES, LEAD_SOURCES, CALL_OUTCOMES } = require('@models/Lead');
@@ -178,6 +179,9 @@ module.exports = {
 
   getById: async (req, res) => {
     try {
+      if (!mongoose.isValidObjectId(req.params.id)) {
+        return response.badReq(res, { message: 'Invalid lead ID' });
+      }
       const lead = await Lead.findById(req.params.id)
         .populate('assignedTo', 'fullname email role')
         .populate('statusHistory.changedBy', 'fullname email')
@@ -751,7 +755,14 @@ module.exports = {
   commitImport: async (req, res) => {
     try {
       if (!req.file) return response.badReq(res, { message: 'Please upload an Excel or CSV file' });
-      const mapping = req.body.mapping ? JSON.parse(req.body.mapping) : {};
+      let mapping = {};
+      if (req.body.mapping) {
+        try {
+          mapping = JSON.parse(req.body.mapping);
+        } catch {
+          return response.badReq(res, { message: 'Invalid column mapping format' });
+        }
+      }
       const duplicateStrategy = ['skip', 'update', 'only_new'].includes(req.body.duplicateStrategy)
         ? req.body.duplicateStrategy
         : 'skip';

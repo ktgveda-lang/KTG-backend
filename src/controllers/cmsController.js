@@ -49,6 +49,7 @@ module.exports = {
   getAll: async (req, res) => {
     try {
       await seedSystemPages();
+      await seedPolicyPages();
 
       const { status, search } = req.query;
       const filter = {};

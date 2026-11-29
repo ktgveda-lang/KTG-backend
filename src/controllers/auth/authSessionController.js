@@ -41,7 +41,7 @@ module.exports = {
 
       const user = await User.create(userPayload);
 
-      const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+      const token = jwt.sign({ id: user._id, tv: user.tokenVersion || 0 }, process.env.JWT_SECRET, {
         expiresIn: process.env.JWT_EXPIRES_IN || '7d',
       });
 
@@ -89,7 +89,7 @@ module.exports = {
 
       user.lastLogin = new Date();
       await user.save();
-      const jwtToken = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+      const jwtToken = jwt.sign({ id: user._id, tv: user.tokenVersion || 0 }, process.env.JWT_SECRET, {
         expiresIn: process.env.JWT_EXPIRES_IN || '7d',
       });
       const userData = await User.findById(user._id).select('-password');
@@ -157,7 +157,7 @@ module.exports = {
       user.lastLogin = new Date();
       await user.save();
 
-      const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+      const token = jwt.sign({ id: user._id, tv: user.tokenVersion || 0 }, process.env.JWT_SECRET, {
         expiresIn: process.env.JWT_EXPIRES_IN || '7d',
       });
 
@@ -185,9 +185,9 @@ module.exports = {
       await Verification.deleteMany({ user: user._id, purpose: 'reset' });
 
       const otp = generateOtp();
-      console.log(`\n========================================`);
-      console.log(`🔑 Password Reset OTP for ${user.email}: ${otp}`);
-      console.log(`========================================\n`);
+      if (process.env.NODE_ENV !== 'production') {
+        console.log(`\n[DEV] Password Reset OTP: ${otp}\n`);
+      }
       const ver = await Verification.create({
         user: user._id,
         otp,
@@ -271,9 +271,9 @@ module.exports = {
       await Verification.deleteMany({ user: user._id, purpose: 'reset' });
 
       const otp = generateOtp();
-      console.log(`\n========================================`);
-      console.log(`🔑 Password Reset OTP for ${user.email}: ${otp}`);
-      console.log(`========================================\n`);
+      if (process.env.NODE_ENV !== 'production') {
+        console.log(`\n[DEV] Password Reset OTP: ${otp}\n`);
+      }
       const ver = await Verification.create({
         user: user._id,
         otp,
@@ -327,6 +327,7 @@ module.exports = {
       if (!user) return response.forbidden(res, { message: 'User not found' });
 
       user.password = await bcrypt.hash(password, 10);
+      user.tokenVersion = (user.tokenVersion || 0) + 1;
       await user.save();
       await Verification.deleteOne({ _id: verID });
       customerMail.passwordChanged(user);

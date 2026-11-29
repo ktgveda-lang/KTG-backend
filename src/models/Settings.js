@@ -6,18 +6,20 @@ const settingsSchema = new mongoose.Schema(
     _key: { type: String, default: 'app_settings', unique: true },
 
     general: {
-      storeName: { type: String, default: 'JR Security Cameras' },
+      storeName: { type: String, default: 'KTG Veda' },
       logo: { type: String },
       favicon: { type: String },
       currency: {
-        code: { type: String, default: 'USD' },
-        symbol: { type: String, default: '$' },
+        code: { type: String, default: 'INR' },
+        symbol: { type: String, default: '₹' },
       },
       language: { type: String, default: 'en' },
-      timezone: { type: String, default: 'America/New_York' },
-      contactEmail: { type: String },
-      contactPhone: { type: String },
-      address: { type: String },
+      timezone: { type: String, default: 'Asia/Kolkata' },
+      contactEmail: { type: String, default: '' },
+      contactPhone: { type: String, default: '' },
+      whatsappNumber: { type: String, default: '' },
+      businessHours: { type: String, default: '' },
+      address: { type: String, default: '' },
       socialLinks: {
         facebook: String,
         instagram: String,

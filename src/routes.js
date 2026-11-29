@@ -10,6 +10,7 @@ const dashboardRoutes = require('@routes/dashboardRoutes');
 const reportRoutes = require('@routes/reportRoutes');
 const notificationRoutes = require('@routes/notificationRoutes');
 const leadRoutes = require('@routes/leadRoutes');
+const contactEnquiryRoutes = require('@routes/contactEnquiryRoutes');
 
 module.exports = (app) => {
   app.use('/auth', authRoutes);
@@ -25,4 +26,5 @@ module.exports = (app) => {
   app.use('/reports', reportRoutes);
   app.use('/notifications', notificationRoutes);
   app.use('/leads', leadRoutes);
+  app.use('/contact-enquiries', contactEnquiryRoutes);
 };

@@ -26,6 +26,7 @@ const userSchema = new mongoose.Schema(
     deactivatedAt: { type: Date, default: null },
     isBlocked: { type: Boolean, default: false },
     isVerified: { type: Boolean, default: false },
+    tokenVersion: { type: Number, default: 0 },
     lastLogin: { type: Date },
   },
   { timestamps: true },

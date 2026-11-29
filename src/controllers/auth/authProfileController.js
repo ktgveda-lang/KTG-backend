@@ -1,5 +1,6 @@
 'use strict';
-const { passwordIssue, isUsPhone } = require('@lib/validators');
+const mongoose = require('mongoose');
+const { passwordIssue } = require('@lib/validators');
 const User = require('@models/User');
 const Order = require('@models/Order');
 const Address = require('@models/Address');
@@ -33,7 +34,9 @@ module.exports = {
         update.fullname = String(fullname).trim();
       }
       if (phone) {
-        if (!isUsPhone(phone)) return response.badReq(res, { message: 'Enter a valid US phone number' });
+        if (!/^[+\d\s()-]{7,20}$/.test(String(phone).trim())) {
+          return response.badReq(res, { message: 'Enter a valid phone number' });
+        }
         update.phone = String(phone).trim();
       }
       if (req.file) update.image = req.file.path;
@@ -68,6 +71,7 @@ module.exports = {
       }
 
       user.password = await bcrypt.hash(newPassword, 12);
+      user.tokenVersion = (user.tokenVersion || 0) + 1;
       await user.save();
 
       return response.ok(res, { message: 'Password updated successfully' });
@@ -176,6 +180,7 @@ module.exports = {
       await Verification.deleteMany({ user: String(user._id), purpose: 'password_change' });
 
       user.password = await bcrypt.hash(newPassword, 12);
+      user.tokenVersion = (user.tokenVersion || 0) + 1;
       await user.save();
 
       return response.ok(res, { message: 'Password updated successfully' });
@@ -277,6 +282,9 @@ module.exports = {
 
   getUserById: async (req, res) => {
     try {
+      if (!mongoose.isValidObjectId(req.params.id)) {
+        return response.badReq(res, { message: 'Invalid customer ID' });
+      }
       const user = await User.findById(req.params.id).select('-password');
       if (!user) return response.notFound(res, { message: 'User not found' });
 
@@ -405,7 +413,12 @@ module.exports = {
   updateUserStatus: async (req, res) => {
     try {
       const { userId, status, reason } = req.body;
-      if (!userId) return response.badReq(res, { message: 'userId required' });
+      if (!userId || !mongoose.isValidObjectId(userId)) {
+        return response.badReq(res, { message: 'Valid userId required' });
+      }
+      if (String(userId) === String(req.user._id)) {
+        return response.badReq(res, { message: 'You cannot change your own account status' });
+      }
       if (!['active', 'deactivated', 'suspended'].includes(status)) {
         return response.badReq(res, { message: 'Status must be active, deactivated, or suspended' });
       }
@@ -415,6 +428,7 @@ module.exports = {
         isBlocked: status === 'suspended',
         statusReason: typeof reason === 'string' ? reason.trim() : '',
         deactivatedAt: status === 'deactivated' ? new Date() : null,
+        ...(status !== 'active' ? { $inc: { tokenVersion: 1 } } : {}),
       };
       const user = await User.findByIdAndUpdate(userId, update, { new: true }).select('-password');
       if (!user) return response.notFound(res, { message: 'User not found' });

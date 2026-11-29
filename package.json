@@ -1,0 +1,64 @@
+{
+  "name": "ktg-veda-backend",
+  "version": "1.0.0",
+  "description": "KTG Veda Ayurvedic & Herbal Wellness API",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "cross-env NODE_ENV=development nodemon src/server.js",
+    "start": "node src/server.js",
+    "start:dev": "nodemon src/server.js",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "prettier": "prettier --write .",
+    "prettier:check": "prettier --check ."
+  },
+  "_moduleAliases": {
+    "@src": "src",
+    "@config": "src/config",
+    "@controllers": "src/controllers",
+    "@middlewares": "src/middlewares",
+    "@models": "src/models",
+    "@routes": "src/routes",
+    "@services": "src/services",
+    "@helper": "src/helper",
+    "@responses": "src/responses",
+    "@lib": "src/lib",
+    "@utils": "src/utils"
+  },
+  "keywords": [
+    "ktg-veda",
+    "ayurveda",
+    "api"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cloudinary": "^2.11.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.3",
+    "module-alias": "^2.2.3",
+    "moment": "^2.31.0",
+    "mongoose": "^9.6.2",
+    "morgan": "^1.10.1",
+    "multer": "^2.1.1",
+    "nodemailer": "^9.0.5",
+    "passport": "^0.7.0",
+    "passport-jwt": "^4.0.1",
+    "pdfkit": "^0.21.0",
+    "stripe": "^23.2.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "cross-env": "^10.1.0",
+    "eslint": "^9.0.0",
+    "nodemon": "^3.1.10",
+    "prettier": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

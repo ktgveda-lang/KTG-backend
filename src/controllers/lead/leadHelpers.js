@@ -1,4 +1,5 @@
 'use strict';
+const { LEAD_STATUSES, LEAD_SOURCES } = require('@models/Lead');
 
 const normalizeMobile = (raw) => {
   const digits = String(raw || '').replace(/\D/g, '');
@@ -33,10 +34,46 @@ const generateLeadCode = () => {
   return `LD-${ts}${rand}`;
 };
 
+const buildLeadFilter = (query) => {
+  const { search, status, source, product, assignedTo, dateFrom, dateTo } = query;
+  const filter = { isArchived: { $ne: true } };
+
+  if (status && LEAD_STATUSES.includes(status)) filter.status = status;
+  if (source && LEAD_SOURCES.includes(source)) filter.source = source;
+  if (product) {
+    const safeProd = String(product).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    filter.interestedProduct = { $regex: safeProd, $options: 'i' };
+  }
+  if (assignedTo) {
+    filter.assignedTo = assignedTo === 'unassigned' ? null : assignedTo;
+  }
+  if (dateFrom || dateTo) {
+    filter.createdAt = {};
+    if (dateFrom) filter.createdAt.$gte = new Date(dateFrom);
+    if (dateTo) {
+      const end = new Date(dateTo);
+      end.setHours(23, 59, 59, 999);
+      filter.createdAt.$lte = end;
+    }
+  }
+  if (search) {
+    const safe = String(search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    filter.$or = [
+      { fullname: { $regex: safe, $options: 'i' } },
+      { mobile: { $regex: safe, $options: 'i' } },
+      { email: { $regex: safe, $options: 'i' } },
+      { leadCode: { $regex: safe, $options: 'i' } },
+      { city: { $regex: safe, $options: 'i' } },
+    ];
+  }
+  return filter;
+};
+
 module.exports = {
   normalizeMobile,
   isValidMobile,
   sanitizeText,
   safeCsvCell,
   generateLeadCode,
+  buildLeadFilter,
 };

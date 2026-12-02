@@ -100,7 +100,7 @@ module.exports = {
       ]);
 
       return response.ok(res, {
-        data: products,
+        products,
         pagination: {
           total,
           totalPages: Math.ceil(total / limit),

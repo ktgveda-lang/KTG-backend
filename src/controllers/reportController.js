@@ -137,7 +137,7 @@ module.exports = {
   productsReport: async (req, res) => {
     try {
       const { from, to } = req.query;
-      const matchFilter = { status: { $nin: ['cancelled'] } };
+      const matchFilter = { orderStatus: { $nin: ['cancelled'] } };
       const dateRange = parseDateRange(from, to);
       if (dateRange) matchFilter.createdAt = dateRange;
 
@@ -159,7 +159,7 @@ module.exports = {
             as: 'product',
           },
         },
-        { $unwind: { path: '$product', preserveNullAndEmpty: true } },
+        { $unwind: { path: '$product', preserveNullAndEmptyArrays: true } },
         { $sort: { totalSold: -1 } },
       ]);
 

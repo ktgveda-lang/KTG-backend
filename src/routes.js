@@ -15,6 +15,7 @@ const newsletterRoutes = require('@routes/newsletterRoutes');
 const couponRoutes = require('@routes/couponRoutes');
 const cartRoutes = require('@routes/cartRoutes');
 const paymentRoutes = require('@routes/paymentRoutes');
+const activityRoutes = require('@routes/activityRoutes');
 
 module.exports = (app) => {
   app.use('/auth', authRoutes);
@@ -35,4 +36,5 @@ module.exports = (app) => {
   app.use('/coupons', couponRoutes);
   app.use('/cart', cartRoutes);
   app.use('/payments', paymentRoutes);
+  app.use('/activities', activityRoutes);
 };

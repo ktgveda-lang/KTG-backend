@@ -7,6 +7,7 @@ const passport = require('passport');
 const connectDB = require('@config/db');
 const rateLimit = require('@middlewares/rateLimit');
 const { sanitizeRequest } = require('@middlewares/sanitize');
+const activityLogger = require('@middlewares/activityLogger');
 
 require('dotenv').config({ quiet: true });
 require('@config/passport');
@@ -63,6 +64,7 @@ app.use(
 app.use(morgan(isProd ? 'combined' : 'dev'));
 app.use(rateLimit({ windowMs: 60 * 1000, max: 120, message: 'Too many requests. Please slow down.' }));
 app.use(passport.initialize());
+app.use(activityLogger);
 
 const routes = require('./routes');
 routes(app);

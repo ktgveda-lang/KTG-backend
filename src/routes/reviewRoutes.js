@@ -7,6 +7,8 @@ const {
   getProductReviews,
   getMyReviews,
   getAllReviews,
+  adminCreate,
+  adminUpdate,
   updateStatus,
   reportReview,
   markHelpful,
@@ -25,6 +27,8 @@ router.post('/:id/report', auth(), reportReview);
 router.post('/:id/helpful', auth(), markHelpful);
 
 router.get('/', auth('admin', 'superadmin', 'manager'), getAllReviews);
+router.post('/admin', auth('admin', 'superadmin', 'manager'), adminCreate);
+router.put('/admin/:id', auth('admin', 'superadmin', 'manager'), adminUpdate);
 router.put('/:id/status', auth('admin', 'superadmin', 'manager'), updateStatus);
 router.post('/:id/reply', auth('admin', 'superadmin', 'manager'), replyToReview);
 

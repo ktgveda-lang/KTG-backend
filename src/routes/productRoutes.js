@@ -14,12 +14,24 @@ const {
   search,
 } = require('@controllers/productController');
 const auth = require('@middlewares/authMiddleware');
-const { uploadProductMedia } = require('@services/fileUpload');
+const { upload, uploadProductMedia } = require('@services/fileUpload');
 
 router.get('/public', getPublic);
 router.get('/search', search);
 router.get('/featured', getFeatured);
 router.get('/slug/:slug', getBySlug);
+
+router.post(
+  '/upload-media',
+  auth('admin', 'superadmin', 'manager'),
+  upload.single('image'),
+  (req, res) => {
+    if (!req.file?.path) {
+      return res.status(400).json({ status: false, message: 'Image file is required' });
+    }
+    return res.status(200).json({ status: true, data: { url: req.file.path } });
+  },
+);
 
 router.post('/', auth('admin', 'superadmin', 'manager'), uploadProductMedia, create);
 router.get('/', auth(), getAll);

@@ -25,7 +25,7 @@ const paymentSchema = new mongoose.Schema(
     currency: { type: String, default: 'INR' },
     method: {
       type: String,
-      enum: ['COD', 'UPI', 'card', 'netbanking', 'wallet', 'stripe', 'afterpay', 'paypal'],
+      enum: ['COD', 'UPI', 'card', 'netbanking', 'wallet', 'razorpay', 'stripe', 'afterpay', 'paypal'],
       required: true,
     },
     status: {

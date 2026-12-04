@@ -51,13 +51,40 @@ async function getPaymentConfig() {
     });
   }
 
+  const razorpayKeyId = process.env.RAZORPAY_KEY_ID || payment.razorpayKeyId || '';
+  const razorpayKeySecret = process.env.RAZORPAY_KEY_SECRET || payment.razorpayKeySecret || '';
+  const isRazorpayEnabled =
+    payment.razorpayEnabled !== undefined
+      ? Boolean(payment.razorpayEnabled)
+      : Boolean(razorpayKeyId && razorpayKeySecret);
+
+  if (isRazorpayEnabled && razorpayKeyId && razorpayKeySecret) {
+    methods.push({
+      id: 'razorpay',
+      orderMethod: 'razorpay',
+      label: 'Razorpay (UPI / Card / NetBanking / Wallet)',
+      description: 'Pay securely in INR via UPI, Credit/Debit Card, NetBanking, or Wallets',
+      clientId: razorpayKeyId,
+    });
+  }
+
+  if (payment.codEnabled !== false) {
+    methods.push({
+      id: 'COD',
+      orderMethod: 'COD',
+      label: 'Cash on Delivery (COD)',
+      description: 'Pay in cash when your order arrives at your doorstep',
+    });
+  }
+
   return {
     methods,
+    razorpayKeyId: isRazorpayEnabled && razorpayKeySecret ? razorpayKeyId : '',
     publishableKey: process.env.STRIPE_PUBLISHABLE_KEY || '',
     paypalClientId: isPaypalEnabled && paypalSecret ? paypalClientId : '',
     paypalMode,
     minimumOrderAmount: Number(payment.minimumOrderAmount) || 0,
-    currency: (settings?.general?.currency?.code || 'USD').toUpperCase(),
+    currency: (settings?.general?.currency?.code || 'INR').toUpperCase(),
   };
 }
 

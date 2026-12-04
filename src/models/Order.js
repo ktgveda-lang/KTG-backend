@@ -142,7 +142,7 @@ const orderSchema = new mongoose.Schema(
 
     paymentMethod: {
       type: String,
-      enum: ['COD', 'UPI', 'card', 'netbanking', 'wallet', 'stripe', 'afterpay', 'paypal'],
+      enum: ['COD', 'UPI', 'card', 'netbanking', 'wallet', 'razorpay', 'stripe', 'afterpay', 'paypal'],
       required: true,
     },
     paymentStatus: {

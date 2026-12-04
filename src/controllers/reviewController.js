@@ -81,7 +81,7 @@ module.exports = {
 
   getPublicReviews: async (req, res) => {
     try {
-      const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 9, 1), 20);
+      const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 12, 1), 30);
       const reviews = await Review.find({ status: 'approved' })
         .populate('user', 'fullname image')
         .populate('product', 'name slug')
@@ -90,6 +90,82 @@ module.exports = {
         .lean();
 
       return response.ok(res, { data: reviews });
+    } catch (error) {
+      return response.error(res, error);
+    }
+  },
+
+  adminCreate: async (req, res) => {
+    try {
+      const {
+        reviewerName,
+        reviewerRole,
+        reviewerPhoto,
+        product,
+        rating,
+        title,
+        comment,
+        status = 'approved',
+      } = req.body;
+
+      if (!String(reviewerName || '').trim()) {
+        return response.badReq(res, { message: 'Reviewer name is required' });
+      }
+      if (!String(comment || '').trim()) {
+        return response.badReq(res, { message: 'Review comment is required' });
+      }
+
+      const review = await Review.create({
+        reviewerName: String(reviewerName).trim(),
+        reviewerRole: String(reviewerRole || '').trim(),
+        reviewerPhoto: String(reviewerPhoto || '').trim(),
+        product: product || undefined,
+        isAdminTestimonial: true,
+        rating: Math.min(5, Math.max(1, Number(rating) || 5)),
+        title: String(title || '').trim(),
+        comment: String(comment).trim(),
+        status: ['approved', 'pending', 'rejected'].includes(status) ? status : 'approved',
+      });
+
+      if (product) await updateProductRating(product);
+      return response.created(res, { message: 'Testimonial added', data: review });
+    } catch (error) {
+      return response.error(res, error);
+    }
+  },
+
+  adminUpdate: async (req, res) => {
+    try {
+      const {
+        reviewerName,
+        reviewerRole,
+        reviewerPhoto,
+        product,
+        rating,
+        title,
+        comment,
+        status,
+      } = req.body;
+
+      const update = {};
+      if (reviewerName !== undefined) update.reviewerName = String(reviewerName).trim();
+      if (reviewerRole !== undefined) update.reviewerRole = String(reviewerRole).trim();
+      if (reviewerPhoto !== undefined) update.reviewerPhoto = String(reviewerPhoto).trim();
+      if (product !== undefined) update.product = product || null;
+      if (rating !== undefined) update.rating = Math.min(5, Math.max(1, Number(rating) || 5));
+      if (title !== undefined) update.title = String(title).trim();
+      if (comment !== undefined) update.comment = String(comment).trim();
+      if (status && ['approved', 'pending', 'rejected'].includes(status)) update.status = status;
+
+      const review = await Review.findByIdAndUpdate(
+        req.params.id,
+        { $set: update },
+        { new: true },
+      );
+      if (!review) return response.notFound(res, { message: 'Review not found' });
+
+      if (review.product) await updateProductRating(review.product);
+      return response.ok(res, { message: 'Testimonial updated', data: review });
     } catch (error) {
       return response.error(res, error);
     }

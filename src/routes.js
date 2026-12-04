@@ -13,6 +13,8 @@ const leadRoutes = require('@routes/leadRoutes');
 const contactEnquiryRoutes = require('@routes/contactEnquiryRoutes');
 const newsletterRoutes = require('@routes/newsletterRoutes');
 const couponRoutes = require('@routes/couponRoutes');
+const cartRoutes = require('@routes/cartRoutes');
+const paymentRoutes = require('@routes/paymentRoutes');
 
 module.exports = (app) => {
   app.use('/auth', authRoutes);
@@ -31,4 +33,6 @@ module.exports = (app) => {
   app.use('/contact-enquiries', contactEnquiryRoutes);
   app.use('/newsletter', newsletterRoutes);
   app.use('/coupons', couponRoutes);
+  app.use('/cart', cartRoutes);
+  app.use('/payments', paymentRoutes);
 };

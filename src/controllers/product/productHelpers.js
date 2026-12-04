@@ -232,7 +232,7 @@ const PUBLIC_SORTS = [
   '-avgRating',
 ];
 const PUBLIC_LIST_FIELDS =
-  'name slug images price finalPrice compareAtPrice discountType discountValue productType brand category tags featured stock continueSellingWhenOutOfStock variants colors avgRating reviewCount collection collections createdAt';
+  'name slug description ingredientCards images price finalPrice compareAtPrice discountType discountValue productType brand category tags featured stock continueSellingWhenOutOfStock variants colors avgRating reviewCount collection collections createdAt';
 
 const CURSOR_FIELD_TYPE = { createdAt: 'date', finalPrice: 'number', avgRating: 'number', name: 'string' };
 

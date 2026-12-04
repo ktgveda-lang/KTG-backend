@@ -35,10 +35,14 @@ app.use(
   cors({
     origin: (origin, cb) => {
       if (!origin) return cb(null, true);
-      if (!isProd && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+      const clean = origin.replace(/\/$/, '');
+      if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(clean)) {
         return cb(null, true);
       }
-      if (allowedOrigins.includes(origin.replace(/\/$/, ''))) {
+      if (/^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(clean)) {
+        return cb(null, true);
+      }
+      if (allowedOrigins.includes(clean)) {
         return cb(null, true);
       }
       return cb(new Error('Not allowed by CORS'));

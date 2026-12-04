@@ -79,6 +79,22 @@ module.exports = {
     }
   },
 
+  getPublicReviews: async (req, res) => {
+    try {
+      const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 9, 1), 20);
+      const reviews = await Review.find({ status: 'approved' })
+        .populate('user', 'fullname image')
+        .populate('product', 'name slug')
+        .sort('-createdAt')
+        .limit(limit)
+        .lean();
+
+      return response.ok(res, { data: reviews });
+    } catch (error) {
+      return response.error(res, error);
+    }
+  },
+
   getProductReviews: async (req, res) => {
     try {
       let { page = 1, limit = 10, sort = '-createdAt', rating } = req.query;

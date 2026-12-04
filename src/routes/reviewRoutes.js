@@ -3,6 +3,7 @@ const express = require('express');
 const router = express.Router();
 const {
   create,
+  getPublicReviews,
   getProductReviews,
   getMyReviews,
   getAllReviews,
@@ -15,6 +16,7 @@ const {
 const auth = require('@middlewares/authMiddleware');
 const { upload } = require('@services/fileUpload');
 
+router.get('/public', getPublicReviews);
 router.get('/product/:productId', getProductReviews);
 
 router.post('/', auth(), upload.array('images', 5), create);
